@@ -6,6 +6,7 @@ using TiaUtilities.Languages;
 using TiaUtilities.Generation.Alarms.Configurations;
 using TiaUtilities.Generation.IO.Configurations;
 using TiaUtilities.Constants;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities
 {
@@ -36,8 +37,6 @@ namespace TiaUtilities
         [JsonProperty] public AlarmMainConfiguration PresetAlarmMainConfiguration { get => this.GetAs<AlarmMainConfiguration>(); set => this.Set(value); }
         [JsonProperty] public AlarmTabConfiguration PresetAlarmTabConfiguration { get => this.GetAs<AlarmTabConfiguration>(); set => this.Set(value); }
         [JsonProperty] public AlarmTemplateConfiguration PresetTemplateConfiguration { get => this.GetAs<AlarmTemplateConfiguration>(); set => this.Set(value); }
-
-        [JsonProperty] public Dictionary<Guid, string> SaveFileDialogPath { get => this.GetAs<Dictionary<Guid, string>>(); set => this.Set(value); }
 
         private readonly Dictionary<Type, ObservableConfiguration> presetConfigurationsDict = [];
         public ProgramSettingsV1()
@@ -75,8 +74,6 @@ namespace TiaUtilities
 
             this.PresetTemplateConfiguration = new();
             this.AddPresetConfigurationToDict(this.PresetTemplateConfiguration);
-
-            this.SaveFileDialogPath = [];
         }
 
         private void AddPresetConfigurationToDict<Config>(Config presetConfiguration) where Config : ObservableConfiguration
@@ -86,38 +83,14 @@ namespace TiaUtilities
 
         public ObservableConfiguration? GetPresetConfiguration(Type type) => this.presetConfigurationsDict.TryGetValue(type, out var cfg) ? cfg : null;
 
-        public string? GetFilePath(Guid guid, string? path = null)
-        {
-            if(!string.IsNullOrWhiteSpace(path))
-            {
-                return path;
-            }
-
-            return this.SaveFileDialogPath.TryGetValue(guid, out var savedPath) ? savedPath : path;
-        }
-
-        public void SetSavedFileDialogPath(Guid guid, string? filePath)
-        {
-            if (filePath == null)
-            {
-                this.SaveFileDialogPath.Remove(guid);
-            }
-            else if (!this.SaveFileDialogPath.TryAdd(guid, filePath))
-            {
-                this.SaveFileDialogPath[guid] = filePath;
-            }
-
-            this.Save();
-        }
-
         public static string GetFilePath()
         {
-            return Directory.GetCurrentDirectory() + $@"/settings/ProgramSettings.{ProgramConstants.SAVE_FILE_EXTENSION}";
+            return Program.SettingsDirectory + $"/ProgramSettings.{FileExtensionHelper.JSON}";
         }
 
         public void Save()
         {
-            SavesLoader.CreateFileAndSave(this, ProgramSettingsV1.VERSION, ProgramSettingsV1.GetFilePath(), ProgramConstants.SAVE_FILE_EXTENSION); //To create file if not exist!
+            SavesLoader.CreateFileAndSave(this, ProgramSettingsV1.VERSION, ProgramSettingsV1.GetFilePath()); //To create file if not exist!
             this.Wash();
         }
 

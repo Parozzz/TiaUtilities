@@ -1,7 +1,5 @@
 ﻿using ClosedXML.Excel;
 using InfoBox;
-using Jint;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using SimaticML;
 using SimaticML.API;
 using SimaticML.Blocks;
@@ -20,19 +18,20 @@ using TiaUtilities.Languages;
 using TiaUtilities.Resources;
 using TiaUtilities.Settings;
 using TiaUtilities.Utility;
+using TiaUtilities.Utility.Helpers;
 using Timer = System.Windows.Forms.Timer;
 
 namespace TiaUtilities
 {
     public partial class MainForm : Form
     {
-        public static ProgramSettingsV1 Settings { get; private set; } = new();
+        public static ProgramSettingsV1 ProgramSettingsV1 { get; private set; } = new();
 
         private static void LoadLanguage()
         {
             try
             {
-                var culture = CultureInfo.GetCultureInfo(MainForm.Settings.IetfLanguage);
+                var culture = CultureInfo.GetCultureInfo(MainForm.ProgramSettingsV1.IetfLanguage);
                 LocaleVariables.LANG = culture.IetfLanguageTag;
             }
             catch (CultureNotFoundException ex)
@@ -43,7 +42,7 @@ namespace TiaUtilities
 
         private static void LoadTIAVersion()
         {
-            SimaticMLAPI.TIA_VERSION = MainForm.Settings.TIAVersion;
+            SimaticMLAPI.TIA_VERSION = MainForm.ProgramSettingsV1.TIAVersion;
         }
 
         private readonly TimedSaveHandler autoSaveHandler;
@@ -52,8 +51,8 @@ namespace TiaUtilities
         {
             InitializeComponent();
 
-            Settings = SavesLoader.LoadWithoutDialog(ProgramSettingsV1.GetFilePath(), "json") is ProgramSettingsV1 loadedSave ? loadedSave : new();
-            Settings.Save(); //To create file if not exist!
+            ProgramSettingsV1 = SavesLoader.LoadWithoutDialog(ProgramSettingsV1.GetFilePath()) is ProgramSettingsV1 loadedSave ? loadedSave : new();
+            ProgramSettingsV1.Save(); //To create file if not exist!
 
             this.autoSaveHandler = new TimedSaveHandler();
             Init();
@@ -61,7 +60,7 @@ namespace TiaUtilities
 
         private void Init()
         {
-            this.saveMenuItem.Click += (sender, args) => MainForm.Settings.Save();
+            this.saveMenuItem.Click += (sender, args) => MainForm.ProgramSettingsV1.Save();
             this.programSettingsMenuItem.Click += (sender, args) => MainForm.ShowSettingsForm();
 
             this.sampleXMLMenuItem.Click += (sender, args) =>
@@ -75,25 +74,25 @@ namespace TiaUtilities
 
             MainForm.LoadLanguage();
             MainForm.LoadTIAVersion();
-            this.autoSaveHandler.Start(MainForm.Settings.AutoSaveTime * 1000);
+            this.autoSaveHandler.Start(MainForm.ProgramSettingsV1.AutoSaveTime * 1000);
 
-            MainForm.Settings.PropertyChanged += (sender, args) =>
+            MainForm.ProgramSettingsV1.PropertyChanged += (sender, args) =>
             {
-                if (args.PropertyName == nameof(ProgramSettingsV1.AutoSaveTime))
+                if (args.PropertyName == nameof(TiaUtilities.ProgramSettingsV1.AutoSaveTime))
                 {
-                    this.autoSaveHandler.Start(MainForm.Settings.AutoSaveTime * 1000);
+                    this.autoSaveHandler.Start(MainForm.ProgramSettingsV1.AutoSaveTime * 1000);
                 }
-                else if (args.PropertyName == nameof(ProgramSettingsV1.TIAVersion))
+                else if (args.PropertyName == nameof(TiaUtilities.ProgramSettingsV1.TIAVersion))
                 {
                     MainForm.LoadTIAVersion();
                 }
-                else if (args.PropertyName == nameof(ProgramSettingsV1.IetfLanguage))
+                else if (args.PropertyName == nameof(TiaUtilities.ProgramSettingsV1.IetfLanguage))
                 {
                     //This should stay always in english. In case someone set an unkown language, this will be neautral.
                     var result = InformationBox.Show("Do you want to restart application?", "Restart to change language", buttons: InformationBoxButtons.YesNo);
                     if (result == InformationBoxResult.Yes)
                     {
-                        MainForm.Settings.Save();
+                        MainForm.ProgramSettingsV1.Save();
 
                         Application.Restart();
                         Environment.Exit(0);
@@ -101,15 +100,15 @@ namespace TiaUtilities
                     }
                 }
 
-                MainForm.Settings.Save();
+                MainForm.ProgramSettingsV1.Save();
             };
 
             Timer settingsDirtyTimer = new() { Interval = 1000 };
             settingsDirtyTimer.Tick += (sender, args) =>
             {
-                if (MainForm.Settings.IsDirty())
+                if (MainForm.ProgramSettingsV1.IsDirty())
                 {
-                    MainForm.Settings.Save();
+                    MainForm.ProgramSettingsV1.Save();
                 }
             };
             settingsDirtyTimer.Start();
@@ -124,7 +123,7 @@ namespace TiaUtilities
 
             this.duplicateDBButton.BackgroundImage = ImageResources.DUPLICATE_DB;
             this.duplicateDBButton.BackgroundImageLayout = ImageLayout.Zoom;
-            this.duplicateDBButton.Click += (sender, args) => new DBDuplicationForm(Settings) { ShowInTaskbar = false }.ShowDialog();
+            this.duplicateDBButton.Click += (sender, args) => new DBDuplicationForm(ProgramSettingsV1) { ShowInTaskbar = false }.ShowDialog();
 
             Translate();
         }
@@ -157,7 +156,7 @@ namespace TiaUtilities
                         MainForm.ShowSettingsForm();
                         return true;
                     case Keys.S | Keys.Control:
-                        MainForm.Settings.Save();
+                        MainForm.ProgramSettingsV1.Save();
                         return true;
                     case Keys.L | Keys.Control:
                         this.loadToolStripMenuItem.PerformClick();
@@ -199,7 +198,7 @@ namespace TiaUtilities
                     .Add(x => x.GridSettings.PreviewColor, Locale.GRID_SETTINGS_PREVIEW_FORE_COLOR)
                 .End();
 
-            SettingsSequence programSequence = new(MainForm.Settings, Locale.GENERICS_SETTINGS, Locale.GENERICS_PROGRAM);
+            SettingsSequence programSequence = new(MainForm.ProgramSettingsV1, Locale.GENERICS_SETTINGS, Locale.GENERICS_PROGRAM);
             programSequence.AddRange([programDescriptor, gridDescriptor]);
 
             SettingsForm settingsForm = new();
@@ -209,8 +208,8 @@ namespace TiaUtilities
 
         private void LoadToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var filePath = MainForm.Settings.GetFilePath(FileDialogResources.MAIN_FORM_LOAD_SAVE);
-            var saveObject = SavesLoader.LoadWithDialog(ref filePath, ProgramConstants.SAVE_FILE_EXTENSION);
+            string? filePath = null;
+            var saveObject = SavesLoader.LoadWithDialog(ref filePath);
 
             GenModuleForm genForm;
             if (saveObject is IOGenSaveV1)
@@ -257,18 +256,13 @@ namespace TiaUtilities
 
         private void ImportXMLToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var savedFilePath = MainForm.Settings.GetFilePath(FileDialogResources.MAIN_FORM_LOAD_XML);
-            var fileDialog = new CommonOpenFileDialog
+            var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
             {
-                IsFolderPicker = false,
-                EnsurePathExists = true,
-                EnsureFileExists = true,
-                DefaultExtension = ".xml",
-                DefaultDirectory = Path.GetDirectoryName(savedFilePath),
-                Filters = { new CommonFileDialogFilter("XML Files (*.xml)", "*.xml") }
-            };
+                CheckFileExists = true,
+                CheckPathExists = true,
+            });
 
-            if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+            if (result == DialogResult.OK)
             {
                 var filePath = fileDialog.FileName;
                 if (filePath == null)
@@ -287,16 +281,13 @@ namespace TiaUtilities
 
                 xmlNodeConfiguration.UpdateID_UId(new IDGenerator());
 
-                fileDialog = new CommonOpenFileDialog
+                (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
                 {
-                    IsFolderPicker = false,
-                    EnsurePathExists = true,
-                    EnsureFileExists = false,
-                    DefaultExtension = ".xml",
-                    Filters = { new CommonFileDialogFilter("XML Files (*.xml)", "*.xml") }
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true,
+                });
 
-                if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+                if (result == DialogResult.OK)
                 {
                     filePath = fileDialog.FileName;
                     if (filePath == null)
@@ -325,16 +316,13 @@ namespace TiaUtilities
 
         private void exportAllMembersToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var fileDialog = new CommonOpenFileDialog
+            var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
             {
-                IsFolderPicker = false,
-                EnsurePathExists = true,
-                EnsureFileExists = true,
-                DefaultExtension = ".xml",
-                Filters = { new CommonFileDialogFilter("XML Files (*.xml)", "*.xml") }
-            };
+                CheckFileExists = true,
+                CheckPathExists = true,
+            });
 
-            if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+            if (result == DialogResult.OK)
             {
                 var fileName = fileDialog.FileName;
                 if (fileName == null)
@@ -385,17 +373,13 @@ namespace TiaUtilities
             const int START_FILTERS = 200;
             const int START_BOOLS = 0;
 
-            var fileDialog = new CommonOpenFileDialog
+            var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
             {
-                IsFolderPicker = false,
-                EnsurePathExists = true,
-                EnsureValidNames = true,
-                Multiselect = true,
-                DefaultExtension = ".xml",
-                Filters = { new CommonFileDialogFilter("XML Files", "*.xml") }
-            };
+                CheckFileExists = true,
+                CheckPathExists = true,
+            });
 
-            if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+            if (result == DialogResult.OK)
             {
                 Dictionary<string, Pair<int, string>> paramDict = [];
 

@@ -1,8 +1,6 @@
 ﻿using InfoBox;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using System.Reflection;
 using TiaUtilities.Configuration;
-using TiaUtilities.Constants;
 using TiaUtilities.CustomControls;
 using TiaUtilities.Generation.TextsEditor;
 using TiaUtilities.Languages;
@@ -10,6 +8,7 @@ using TiaUtilities.Resources;
 using TiaUtilities.Styles;
 using TiaUtilities.Utility;
 using TiaUtilities.Utility.Extensions;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities.Generation
 {
@@ -72,6 +71,8 @@ namespace TiaUtilities.Generation
             };
             #endregion
 
+            #region TOP_MENU
+
             #region TOP_MENU_FILE
             this.saveMenuItem.Click += (sender, args) => { this.ModuleSave(); };
             this.saveAsMenuItem.Click += (sender, args) => { this.ModuleSave(saveAs: true); };
@@ -96,27 +97,18 @@ namespace TiaUtilities.Generation
             {
                 try
                 {
-                    var filePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_EXPORT_XML);
-
-                    var folderDialog = new CommonOpenFileDialog
+                    var (result, folderDialog) = FileDialogHelper.OpenFolder(customId: this.module.GetType().FullName ?? "");
+                    if (result == DialogResult.OK)
                     {
-                        IsFolderPicker = true,
-                        EnsurePathExists = true,
-                        EnsureValidNames = true,
-                        InitialDirectory = filePath
-                    };
-
-                    if (folderDialog.ShowDialog() == CommonFileDialogResult.Ok)
-                    {
-                        var folderName = folderDialog.FileName;
+                        var folderName = folderDialog.SelectedPath;
                         if (string.IsNullOrEmpty(folderName) || !Directory.Exists(folderName))
                         {
                             return;
                         }
 
+                        this.Cursor = Cursors.WaitCursor;
                         this.module.ExportXML(folderName);
-
-                        MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_EXPORT_XML, folderName);
+                        this.Cursor = null;
                     }
                 }
                 catch (Exception ex)
@@ -130,6 +122,8 @@ namespace TiaUtilities.Generation
             this.viewSingleMenuItem.Click += (sender, args) => this.splitMode.Value = SplitMode.NO_SPLIT;
             this.viewSplitVerticalMenuItem.Click += (sender, args) => this.splitMode.Value = SplitMode.VERTICAL;
             this.viewSplitHorizontalMenuItem.Click += (sender, args) => this.splitMode.Value = SplitMode.HORIZONTAL;
+            #endregion
+
             #endregion
 
             #region AUTO_SAVE
@@ -151,7 +145,7 @@ namespace TiaUtilities.Generation
             {
                 var newSplitMode = args.NewValue;
 
-                if(newSplitMode == SplitMode.VERTICAL || newSplitMode == SplitMode.HORIZONTAL)
+                if (newSplitMode == SplitMode.VERTICAL || newSplitMode == SplitMode.HORIZONTAL)
                 {
                     this.bottomSplitContainer.Panel2Collapsed = false;
                 }
@@ -223,7 +217,7 @@ namespace TiaUtilities.Generation
             this.splitMode.Value = this.module.DefaultSplitMode;
 
             var defaultPanel1Control = this.module.ModuleControls.FirstOrDefault(m => m.DefaultPosition == 1);
-            if(defaultPanel1Control != null)
+            if (defaultPanel1Control != null)
             {
                 this.panel1ModuleControl.Value = defaultPanel1Control;
             }
@@ -267,7 +261,7 @@ namespace TiaUtilities.Generation
             this.moduleControlLabelDict.Values.ForEach(l => l.BorderWidth = 0);
 
             var pos1Control = this.panel1ModuleControl.Value;
-            if(pos1Control != null)
+            if (pos1Control != null)
             {
                 if (this.moduleControlLabelDict.TryGetValue(pos1Control, out var label))
                 {
@@ -322,6 +316,17 @@ namespace TiaUtilities.Generation
                         return true;
                     case Keys.S | Keys.Control:
                         this.ModuleSave(force: true);
+
+                        this.Invoke(async () =>
+                        {
+                            this.fileMenuItem.Image = ImageResources.SAVE;
+                            await Task.Delay(750);
+                            if(!this.fileMenuItem.IsDisposed)
+                            {
+                                this.fileMenuItem.Image = null;
+                            }
+                        });
+
                         return true; //Return required otherwise will write the letter.
                     case Keys.L | Keys.Control:
                         this.ModuleLoad();
@@ -372,14 +377,9 @@ namespace TiaUtilities.Generation
             var version = GetProjectSaveVersion(projectSave);
 
             var filePath = this.openProjectFilePath;
-            if (string.IsNullOrEmpty(filePath))
-            {
-                filePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_SAVE);
-            }
-
             var requireFileDialog = string.IsNullOrEmpty(this.openProjectFilePath) || saveAs || !File.Exists(filePath);
 
-            var saveOK = SavesLoader.Save(projectSave, version, ref filePath, ProgramConstants.SAVE_FILE_EXTENSION, requireFileDialog);
+            var saveOK = SavesLoader.Save(projectSave, version, ref filePath, requireFileDialog);
             if (saveOK)
             {
                 this.openProjectFilePath = filePath;
@@ -387,8 +387,6 @@ namespace TiaUtilities.Generation
                 this.module.Wash();
                 this.SetLocalizedFormText(filePath ?? "");
             }
-
-            MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_SAVE, filePath);
         }
 
         public void ModuleLoad(object? saveObject = null)
@@ -396,12 +394,8 @@ namespace TiaUtilities.Generation
             projectLoading = true;
 
             var filePath = this.openProjectFilePath;
-            if (string.IsNullOrEmpty(filePath))
-            {
-                filePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_LOAD);
-            }
 
-            saveObject ??= SavesLoader.LoadWithDialog(ref filePath, ProgramConstants.SAVE_FILE_EXTENSION);
+            saveObject ??= SavesLoader.LoadWithDialog(ref filePath);
             if (saveObject != null)
             {
                 this.openProjectFilePath = filePath;
@@ -409,10 +403,7 @@ namespace TiaUtilities.Generation
 
                 this.module.LoadSave(saveObject);
                 this.module.Wash();
-
             }
-
-            MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_LOAD, filePath);
 
             projectLoading = false;
         }

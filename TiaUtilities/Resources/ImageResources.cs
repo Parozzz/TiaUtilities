@@ -26,6 +26,7 @@ namespace TiaUtilities.Resources
         public static Image DELETE_RED => GetImage("delete_8439989_FF001C.png");
         public static Image DUPLICATE => GetImage("duplicate_7573756.png");
         public static Image RENAME => GetImage("rename_6778502.png");
+        public static Image SAVE = GetImage("noun-save-2433498.png");
 
         public static Image DOUBLE_ARROW_DOWN_3134107 { get => GetImage("double-arrow-down-3134107.png"); }
         public static Image DOUBLE_ARROW_UP_3134107 { get => GetImage("double-arrow-up-3134107.png"); }

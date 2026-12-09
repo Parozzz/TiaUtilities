@@ -492,7 +492,7 @@ namespace TiaUtilities.Settings
             {
                 var configuration = selectedSequence.Configuration;
 
-                var presetConfiguration = MainForm.Settings.GetPresetConfiguration(configuration.GetType());
+                var presetConfiguration = MainForm.ProgramSettingsV1.GetPresetConfiguration(configuration.GetType());
                 if (presetConfiguration != null)
                 {
                     GenUtils.CopySamePublicFieldsAndProperties(configuration, presetConfiguration);

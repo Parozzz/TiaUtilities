@@ -5,8 +5,6 @@
         public static uint VERSION { get; set; } = 17;
         public static string VERSION_STRING { get => "V" + VERSION; }
 
-        public static readonly string SAVE_FILE_EXTENSION = "json"; //Extension for program saving file (Will still be json). DO NOT PUT A DOT!
-
         public const string SECTIONS_NAMESPACE_V17 = "http://www.siemens.com/automation/Openness/SW/Interface/v5";
         public const string FLG_NET_NAMESPACE_V17 = "http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4";
         public const string FLG_NET_NAMESPACE_V19 = "http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5";

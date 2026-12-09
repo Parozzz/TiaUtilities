@@ -40,7 +40,7 @@ namespace TiaUtilities.Generation.Alarms.Template
             this.templateContainer = templateContainer;
 
             this.previewer = new();
-            this.gridHandler = new(MainForm.Settings.GridSettings, multiGrid, previewer, placeholdersHandler)
+            this.gridHandler = new(MainForm.ProgramSettingsV1.GridSettings, multiGrid, previewer, placeholdersHandler)
             {
                 InitializeRowCount = AlarmGenModule.TEMPLATE_GRID_ROW_COUNT
             };

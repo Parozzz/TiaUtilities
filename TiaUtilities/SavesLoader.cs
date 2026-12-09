@@ -1,9 +1,11 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
+using System.Runtime.CompilerServices;
 using TiaUtilities.Generation.Alarms;
 using TiaUtilities.Generation.IO;
 using TiaUtilities.Utility;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities
 {
@@ -36,29 +38,15 @@ namespace TiaUtilities
             SavesLoader.RegisterType(typeof(IOGenSaveV1), "IOGeneration");
         }
 
-        public static OpenFileDialog CreateFileDialog(bool ensureFileExists, string? filePath, string extension)
-        {
-            return new OpenFileDialog
-            {
-                CheckPathExists = true,
-                CheckFileExists = ensureFileExists,
-                DefaultExt = extension, 
-                AddExtension = true,
-                Filter = $"{extension} Files (*.{extension})|*.{extension}",
-                InitialDirectory = !string.IsNullOrEmpty(filePath) && File.Exists(filePath)
-                    ? Path.GetDirectoryName(filePath)
-                    : null,
-            };
-        }
-
         private static JsonSerializer CreateJSONSerializer()
         {
-            JsonSerializer serializer = new();
-            serializer.Converters.Add(new JavaScriptDateTimeConverter());
-            serializer.NullValueHandling = NullValueHandling.Ignore;
-            serializer.DefaultValueHandling = DefaultValueHandling.Include;
-            serializer.Formatting = Formatting.Indented;
-            return serializer;
+            return new()
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                DefaultValueHandling = DefaultValueHandling.Include,
+                Formatting = Formatting.Indented,
+                Converters = { new JavaScriptDateTimeConverter() }
+            };
         }
 
         private static void FixExtesion(ref string filePath, string extension)
@@ -70,7 +58,11 @@ namespace TiaUtilities
             }
         }
 
-        public static bool CreateFileAndSave(object obj, int version, string filePath, string extension)
+        public static bool CreateFileAndSave(
+            object obj,
+            int version,
+            string filePath,
+            [CallerFilePath] string callerFilePath = "")
         {
             if (!CreateFileWithDirectory(filePath))
             {
@@ -78,11 +70,19 @@ namespace TiaUtilities
             }
 
             var localFilePath = filePath;
-            return Save(obj, version, ref localFilePath, extension);
+            return Save(obj, version, ref localFilePath, callerFilePath: callerFilePath);
         }
 
-        public static bool Save(object obj, int version, ref string? filePath, string extension, bool showFileDialog = false)
+        public static bool Save(
+            object obj,
+            int version,
+            ref string? filePath,
+            bool showFileDialog = false,
+            [CallerFilePath] string callerFilePath = ""
+        )
         {
+            CursorHelper.Change(Cursors.WaitCursor);
+
             try
             {
                 var type = obj.GetType();
@@ -98,8 +98,15 @@ namespace TiaUtilities
                         throw new ArgumentException("File path invalid while saving without opening file dialog. Path: " + filePath);
                     }
 
-                    var fileDialog = CreateFileDialog(false, filePath, extension);
-                    if (fileDialog.ShowDialog() != DialogResult.OK)
+                    var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.JSON,
+                        customId: Path.GetFileName(callerFilePath),
+                        options: new()
+                        {
+                            CheckFileExists = false,
+                            CheckPathExists = true,
+                            FilePath = filePath,
+                        });
+                    if (result != DialogResult.OK)
                     {
                         return false;
                     }
@@ -112,7 +119,7 @@ namespace TiaUtilities
                     return false;
                 }
 
-                FixExtesion(ref filePath, extension);
+                FixExtesion(ref filePath, $"{FileExtensionHelper.JSON}");
                 if (!CreateFileWithDirectory(filePath)) //This is just to throw an exception in case the path is wrong!
                 {
                     return false;
@@ -128,6 +135,10 @@ namespace TiaUtilities
             catch (Exception ex)
             {
                 Utils.ShowExceptionMessage(ex);
+            }
+            finally
+            {
+                CursorHelper.Restore();
             }
 
             return false;
@@ -152,12 +163,22 @@ namespace TiaUtilities
             return false;
         }
 
-        private static bool LoadSetup(ref string? filePath, string extension, bool showFileDialog = true)
+        private static bool LoadSetup(
+            ref string? filePath,
+            bool showFileDialog = true,
+            [CallerFilePath] string callerFilePath = "")
         {
             if (showFileDialog)
             {
-                var fileDialog = CreateFileDialog(true, filePath, extension);
-                if (fileDialog.ShowDialog() != DialogResult.OK)
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.JSON,
+                    customId: callerFilePath,
+                    options: new()
+                    {
+                        CheckFileExists = true,
+                        CheckPathExists = true,
+                        FilePath = filePath,
+                    });
+                if (result != DialogResult.OK)
                 {
                     return false;
                 }
@@ -170,16 +191,18 @@ namespace TiaUtilities
                 return false;
             }
 
-            FixExtesion(ref filePath, extension);
+            FixExtesion(ref filePath, $"{FileExtensionHelper.JSON}");
 
             return true;
         }
 
-        public static object? LoadWithDialog(ref string? filePath, string extension)
+        public static object? LoadWithDialog(
+            ref string? filePath,
+            [CallerFilePath] string callerFilePath = "")
         {
             try
             {
-                var loadOK = LoadSetup(ref filePath, extension, true);
+                var loadOK = LoadSetup(ref filePath, showFileDialog: true, callerFilePath: callerFilePath);
                 if (!loadOK || string.IsNullOrEmpty(filePath))
                 {
                     return default;
@@ -195,13 +218,13 @@ namespace TiaUtilities
             return default;
         }
 
-        public static object? LoadWithoutDialog(string filePath, string extension)
+        public static object? LoadWithoutDialog(string filePath, [CallerFilePath] string callerFilePath = "")
         {
             try
             {
                 var localFilePath = filePath;
 
-                var loadOK = LoadSetup(ref localFilePath, extension, showFileDialog: false);
+                var loadOK = LoadSetup(ref localFilePath, showFileDialog: false, callerFilePath);
                 if (!loadOK || string.IsNullOrEmpty(filePath))
                 {
                     return default;

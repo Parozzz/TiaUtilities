@@ -1,23 +1,14 @@
 ﻿using ClosedXML.Excel;
 using InfoBox;
 using Jint;
-using Microsoft.WindowsAPICodePack.Dialogs;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using TiaUtilities.Generation.GridHandler;
 using TiaUtilities.Generation.IO.Configurations;
 using TiaUtilities.Generation.IO.Data;
 using TiaUtilities.Languages;
-using TiaUtilities.Resources;
 using TiaUtilities.Utility;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities.Generation.IO
 {
@@ -87,25 +78,21 @@ namespace TiaUtilities.Generation.IO
 
             this.importExcelButton.Click += (sender, args) =>
             {
-                var savedFilePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_IO_IMPORT_EXCEL);
-
-                var fileDialog = new CommonOpenFileDialog
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.EXCEL, options: new()
                 {
-                    EnsurePathExists = true,
-                    EnsureFileExists = true,
-                    Filters = { new CommonFileDialogFilter("Excel Files", "*.xlsx,*.xls") },
-                    InitialDirectory = savedFilePath,
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true
+                }, win32Window: this);
 
-                if (fileDialog.ShowDialog(ownerWindowHandle: this.Handle) == CommonFileDialogResult.Ok)
+                if (result == DialogResult.OK)
                 {
                     var fileName = fileDialog.FileName;
-                    if (fileName != null)
+                    if(string.IsNullOrWhiteSpace(fileName))
                     {
-                        this.ImportExcel(fileName);
-
-                        MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_IO_IMPORT_EXCEL, Path.GetDirectoryName(fileName));
+                        return;
                     }
+
+                    this.ImportExcel(fileName);
                 }
             };
 

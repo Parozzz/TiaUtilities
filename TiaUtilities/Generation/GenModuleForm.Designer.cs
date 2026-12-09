@@ -34,6 +34,7 @@
             saveMenuItem = new ToolStripMenuItem();
             saveAsMenuItem = new ToolStripMenuItem();
             programMenuItem = new ToolStripMenuItem();
+            programSettingsMenuItem = new ToolStripMenuItem();
             toolsMenuItem = new ToolStripMenuItem();
             toolsPlaceholderViewerMenuItem = new ToolStripMenuItem();
             toolsTextsEditorMenuItem = new ToolStripMenuItem();
@@ -46,7 +47,6 @@
             mainPanel = new TableLayoutPanel();
             selectControlButtonPanel = new FlowLayoutPanel();
             bottomSplitContainer = new SplitContainer();
-            programSettingsMenuItem = new ToolStripMenuItem();
             topMenuStrip.SuspendLayout();
             mainPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)bottomSplitContainer).BeginInit();
@@ -55,12 +55,13 @@
             // 
             // topMenuStrip
             // 
-            topMenuStrip.ImageScalingSize = new Size(20, 20);
+            topMenuStrip.ImageScalingSize = new Size(13, 13);
             topMenuStrip.Items.AddRange(new ToolStripItem[] { fileMenuItem, programMenuItem, toolsMenuItem, importExportMenuItem, viewMenuItem });
+            topMenuStrip.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
             topMenuStrip.Location = new Point(0, 0);
             topMenuStrip.Name = "topMenuStrip";
-            topMenuStrip.Padding = new Padding(7, 3, 0, 3);
-            topMenuStrip.Size = new Size(914, 30);
+            topMenuStrip.Padding = new Padding(4, 3, 4, 3);
+            topMenuStrip.Size = new Size(800, 25);
             topMenuStrip.TabIndex = 0;
             topMenuStrip.Text = "menuStrip1";
             // 
@@ -68,25 +69,25 @@
             // 
             fileMenuItem.DropDownItems.AddRange(new ToolStripItem[] { loadMenuItem, saveMenuItem, saveAsMenuItem });
             fileMenuItem.Name = "fileMenuItem";
-            fileMenuItem.Size = new Size(46, 24);
+            fileMenuItem.Size = new Size(37, 19);
             fileMenuItem.Text = "File";
             // 
             // loadMenuItem
             // 
             loadMenuItem.Name = "loadMenuItem";
-            loadMenuItem.Size = new Size(139, 26);
+            loadMenuItem.Size = new Size(180, 22);
             loadMenuItem.Text = "Load";
             // 
             // saveMenuItem
             // 
             saveMenuItem.Name = "saveMenuItem";
-            saveMenuItem.Size = new Size(139, 26);
+            saveMenuItem.Size = new Size(180, 22);
             saveMenuItem.Text = "Save";
             // 
             // saveAsMenuItem
             // 
             saveAsMenuItem.Name = "saveAsMenuItem";
-            saveAsMenuItem.Size = new Size(139, 26);
+            saveAsMenuItem.Size = new Size(180, 22);
             saveAsMenuItem.Text = "SaveAs";
             // 
             // programMenuItem
@@ -94,64 +95,70 @@
             programMenuItem.DropDownItems.AddRange(new ToolStripItem[] { programSettingsMenuItem });
             programMenuItem.Font = new Font("Segoe UI", 9F);
             programMenuItem.Name = "programMenuItem";
-            programMenuItem.Size = new Size(80, 24);
+            programMenuItem.Size = new Size(65, 19);
             programMenuItem.Text = "Program";
+            // 
+            // programSettingsMenuItem
+            // 
+            programSettingsMenuItem.Name = "programSettingsMenuItem";
+            programSettingsMenuItem.Size = new Size(116, 22);
+            programSettingsMenuItem.Text = "Settings";
             // 
             // toolsMenuItem
             // 
             toolsMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolsPlaceholderViewerMenuItem, toolsTextsEditorMenuItem });
             toolsMenuItem.Name = "toolsMenuItem";
-            toolsMenuItem.Size = new Size(58, 24);
+            toolsMenuItem.Size = new Size(47, 19);
             toolsMenuItem.Text = "Tools";
             // 
             // toolsPlaceholderViewerMenuItem
             // 
             toolsPlaceholderViewerMenuItem.Name = "toolsPlaceholderViewerMenuItem";
-            toolsPlaceholderViewerMenuItem.Size = new Size(217, 26);
+            toolsPlaceholderViewerMenuItem.Size = new Size(173, 22);
             toolsPlaceholderViewerMenuItem.Text = "Placeholder viewer";
             // 
             // toolsTextsEditorMenuItem
             // 
             toolsTextsEditorMenuItem.Name = "toolsTextsEditorMenuItem";
-            toolsTextsEditorMenuItem.Size = new Size(217, 26);
+            toolsTextsEditorMenuItem.Size = new Size(173, 22);
             toolsTextsEditorMenuItem.Text = "Texts Editor";
             // 
             // importExportMenuItem
             // 
             importExportMenuItem.DropDownItems.AddRange(new ToolStripItem[] { exportXMLMenuItem });
             importExportMenuItem.Name = "importExportMenuItem";
-            importExportMenuItem.Size = new Size(117, 24);
+            importExportMenuItem.Size = new Size(93, 19);
             importExportMenuItem.Text = "Import/Export";
             // 
             // exportXMLMenuItem
             // 
             exportXMLMenuItem.Name = "exportXMLMenuItem";
-            exportXMLMenuItem.Size = new Size(168, 26);
+            exportXMLMenuItem.Size = new Size(134, 22);
             exportXMLMenuItem.Text = "Export XML";
             // 
             // viewMenuItem
             // 
             viewMenuItem.DropDownItems.AddRange(new ToolStripItem[] { viewSingleMenuItem, viewSplitVerticalMenuItem, viewSplitHorizontalMenuItem });
             viewMenuItem.Name = "viewMenuItem";
-            viewMenuItem.Size = new Size(55, 24);
+            viewMenuItem.Size = new Size(44, 19);
             viewMenuItem.Text = "View";
             // 
             // viewSingleMenuItem
             // 
             viewSingleMenuItem.Name = "viewSingleMenuItem";
-            viewSingleMenuItem.Size = new Size(196, 26);
+            viewSingleMenuItem.Size = new Size(155, 22);
             viewSingleMenuItem.Text = "Single";
             // 
             // viewSplitVerticalMenuItem
             // 
             viewSplitVerticalMenuItem.Name = "viewSplitVerticalMenuItem";
-            viewSplitVerticalMenuItem.Size = new Size(196, 26);
+            viewSplitVerticalMenuItem.Size = new Size(155, 22);
             viewSplitVerticalMenuItem.Text = "Split Vertical";
             // 
             // viewSplitHorizontalMenuItem
             // 
             viewSplitHorizontalMenuItem.Name = "viewSplitHorizontalMenuItem";
-            viewSplitHorizontalMenuItem.Size = new Size(196, 26);
+            viewSplitHorizontalMenuItem.Size = new Size(155, 22);
             viewSplitHorizontalMenuItem.Text = "Split Horizontal";
             // 
             // mainPanel
@@ -163,13 +170,13 @@
             mainPanel.Controls.Add(bottomSplitContainer, 0, 2);
             mainPanel.Dock = DockStyle.Fill;
             mainPanel.Location = new Point(0, 0);
-            mainPanel.Margin = new Padding(3, 4, 3, 4);
             mainPanel.Name = "mainPanel";
-            mainPanel.RowCount = 3;
+            mainPanel.RowCount = 4;
             mainPanel.RowStyles.Add(new RowStyle());
             mainPanel.RowStyles.Add(new RowStyle());
             mainPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            mainPanel.Size = new Size(914, 600);
+            mainPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            mainPanel.Size = new Size(800, 450);
             mainPanel.TabIndex = 0;
             // 
             // selectControlButtonPanel
@@ -177,37 +184,30 @@
             selectControlButtonPanel.AutoSize = true;
             selectControlButtonPanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             selectControlButtonPanel.Dock = DockStyle.Fill;
-            selectControlButtonPanel.Location = new Point(3, 33);
+            selectControlButtonPanel.Location = new Point(3, 27);
+            selectControlButtonPanel.Margin = new Padding(3, 2, 3, 2);
             selectControlButtonPanel.Name = "selectControlButtonPanel";
-            selectControlButtonPanel.Size = new Size(908, 1);
+            selectControlButtonPanel.Size = new Size(794, 1);
             selectControlButtonPanel.TabIndex = 1;
             // 
             // bottomSplitContainer
             // 
             bottomSplitContainer.Dock = DockStyle.Fill;
             bottomSplitContainer.FixedPanel = FixedPanel.Panel1;
-            bottomSplitContainer.Location = new Point(3, 40);
-            bottomSplitContainer.Margin = new Padding(3, 4, 3, 4);
+            bottomSplitContainer.Location = new Point(3, 32);
             bottomSplitContainer.Name = "bottomSplitContainer";
-            bottomSplitContainer.Size = new Size(908, 556);
-            bottomSplitContainer.SplitterDistance = 302;
-            bottomSplitContainer.SplitterWidth = 14;
+            bottomSplitContainer.Size = new Size(794, 395);
+            bottomSplitContainer.SplitterDistance = 264;
+            bottomSplitContainer.SplitterWidth = 12;
             bottomSplitContainer.TabIndex = 2;
-            // 
-            // programSettingsMenuItem
-            // 
-            programSettingsMenuItem.Name = "programSettingsMenuItem";
-            programSettingsMenuItem.Size = new Size(224, 26);
-            programSettingsMenuItem.Text = "Settings";
             // 
             // GenModuleForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(914, 600);
+            ClientSize = new Size(800, 450);
             Controls.Add(mainPanel);
             DoubleBuffered = true;
-            Margin = new Padding(3, 4, 3, 4);
             Name = "GenModuleForm";
             Text = "GenerationProjectForm";
             topMenuStrip.ResumeLayout(false);

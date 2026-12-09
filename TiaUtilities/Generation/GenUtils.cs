@@ -1,5 +1,4 @@
-﻿using Microsoft.WindowsAPICodePack.Dialogs;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System.Reflection;
 using TiaUtilities.Languages;
 using TiaUtilities.Utility;
@@ -9,17 +8,6 @@ namespace TiaUtilities.Generation
     public static class GenUtils
     {
         public static readonly List<string?> DATA_INVALID_CHARS = ["\\", "/", "-", "_", ".", ","];
-        public static CommonOpenFileDialog CreateFileDialog(bool ensureFileExists, string? filePath, string extension)
-        {
-            return new CommonOpenFileDialog
-            {
-                EnsurePathExists = true,
-                EnsureFileExists = ensureFileExists,
-                DefaultExtension = "." + extension,
-                Filters = { new CommonFileDialogFilter(extension + " Files", "*." + extension) },
-                InitialDirectory = !string.IsNullOrEmpty(filePath) && File.Exists(filePath) ? Path.GetDirectoryName(filePath) : null,// : Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
-            };
-        }
 
         public static void CopyJsonFieldsAndProperties<T>(T copyFrom, T saveTo)
         {

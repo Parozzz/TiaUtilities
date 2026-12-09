@@ -37,7 +37,7 @@ namespace TiaUtilities.Generation.IO.Module.Tab
             this.TabPage = tabPage;
 
             this.TabConfig = new();
-            GenUtils.CopyJsonFieldsAndProperties(MainForm.Settings.PresetIOTabConfiguration, this.TabConfig);
+            GenUtils.CopyJsonFieldsAndProperties(MainForm.ProgramSettingsV1.PresetIOTabConfiguration, this.TabConfig);
 
             this.Previewer = new();
 

@@ -1,7 +1,6 @@
 ﻿using ClosedXML.Excel;
 using InfoBox;
 using Jint;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using TiaUtilities.Generation.GridHandler.CustomColumns;
 using TiaUtilities.Languages;
 using TiaUtilities.Utility;
@@ -16,6 +15,8 @@ namespace TiaUtilities
         //Added ChatGPT generated icon
         public const string VERSION = "0.5.0_GridImprov_Beta01";
 
+        public static string SettingsDirectory => Directory.GetCurrentDirectory() + $@"/settings";
+
         /// <summary>
         /// Punto di ingresso principale dell'applicazione.
         /// </summary>
@@ -27,7 +28,6 @@ namespace TiaUtilities
             var _ = typeof(InformationBox); //InformationBox
             _ = typeof(Engine); //Jint
             _ = typeof(XLWorkbook); //ClosedXML
-            _ = typeof(CommonOpenFileDialog); //WindowsAPICodePack
             _ = typeof(ScintillaNET.Scintilla);
 
             DropDownMenuScrollWheelHandler.Enable(true);
@@ -59,6 +59,7 @@ namespace TiaUtilities
             }
 
         }
+
     }
 
 }

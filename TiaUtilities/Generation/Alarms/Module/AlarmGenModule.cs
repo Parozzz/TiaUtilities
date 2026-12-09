@@ -1,9 +1,7 @@
 ﻿using InfoBox;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using SimaticML.API;
 using SimaticML.Blocks;
 using System.Globalization;
-using TiaUtilities.Configuration;
 using TiaUtilities.CustomControls.EditableTab;
 using TiaUtilities.Generation.Alarms.Configurations;
 using TiaUtilities.Generation.Alarms.Data;
@@ -19,6 +17,7 @@ using TiaUtilities.Languages;
 using TiaUtilities.Resources;
 using TiaUtilities.Settings;
 using TiaUtilities.Utility;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities.Generation.Alarms.Module
 {
@@ -70,7 +69,7 @@ namespace TiaUtilities.Generation.Alarms.Module
 
             this.mainConfig = new();
             this.templateContainer = new();
-            GenUtils.CopyJsonFieldsAndProperties(MainForm.Settings.PresetAlarmMainConfiguration, this.mainConfig);
+            GenUtils.CopyJsonFieldsAndProperties(MainForm.ProgramSettingsV1.PresetAlarmMainConfiguration, this.mainConfig);
 
             this.alarmTabList = [];
 
@@ -92,20 +91,13 @@ namespace TiaUtilities.Generation.Alarms.Module
             ToolStripMenuItem importTemplatesFromFb = new("Import templates from FB");
             importTemplatesFromFb.Click += (sender, args) =>
             {
-                var savedFilePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_ALARM_IMPORT_TEMPLATES_FROM_FB);
-
-                var fileDialog = new CommonOpenFileDialog
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
                 {
-                    IsFolderPicker = false,
-                    EnsurePathExists = true,
-                    EnsureValidNames = true,
-                    Multiselect = true,
-                    DefaultExtension = ".xml",
-                    Filters = { new CommonFileDialogFilter("XML Files", "*.xml") },
-                    InitialDirectory = savedFilePath,
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true,
+                });
 
-                if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+                if (result == DialogResult.OK)
                 {
                     foreach (var filePath in fileDialog.FileNames)
                     {

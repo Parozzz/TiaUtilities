@@ -1,5 +1,4 @@
 ﻿using InfoBox;
-using Microsoft.WindowsAPICodePack.Dialogs;
 using SimaticML.API;
 using SimaticML.Blocks;
 using SimaticML.TagTable;
@@ -14,10 +13,10 @@ using TiaUtilities.Generation.IO.Xml;
 using TiaUtilities.Generation.Placeholders;
 using TiaUtilities.Generation.TextsEditor;
 using TiaUtilities.Languages;
-using TiaUtilities.Resources;
 using TiaUtilities.Settings;
 using TiaUtilities.Utility;
 using TiaUtilities.Utility.Extensions;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities.Generation.IO.Module
 {
@@ -102,7 +101,7 @@ namespace TiaUtilities.Generation.IO.Module
             };
             this.settingsControl.InitControls();
 
-            this.excelImportControl = new(MainForm.Settings.GridSettings, this.multiGrid, this.excelImportConfig)
+            this.excelImportControl = new(MainForm.ProgramSettingsV1.GridSettings, this.multiGrid, this.excelImportConfig)
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
@@ -141,11 +140,11 @@ namespace TiaUtilities.Generation.IO.Module
             };
 
 
-            GenUtils.CopyJsonFieldsAndProperties(MainForm.Settings.PresetIOMainConfiguration, this.mainConfig);
-            GenUtils.CopyJsonFieldsAndProperties(MainForm.Settings.PresetIOExcelImportConfiguration, this.excelImportConfig);
+            GenUtils.CopyJsonFieldsAndProperties(MainForm.ProgramSettingsV1.PresetIOMainConfiguration, this.mainConfig);
+            GenUtils.CopyJsonFieldsAndProperties(MainForm.ProgramSettingsV1.PresetIOExcelImportConfiguration, this.excelImportConfig);
 
             this.suggestionPreviewer = new();
-            this.suggestionGridHandler = new(MainForm.Settings.GridSettings, this.multiGrid, suggestionPreviewer, new(), new IOSuggesttionRowComparare()) { InitializeRowCount = 9999 };
+            this.suggestionGridHandler = new(MainForm.ProgramSettingsV1.GridSettings, this.multiGrid, suggestionPreviewer, new(), new IOSuggesttionRowComparare()) { InitializeRowCount = 9999 };
 
             //this.control = new(suggestionGridHandler.GetControl());
 
@@ -168,20 +167,13 @@ namespace TiaUtilities.Generation.IO.Module
             ToolStripMenuItem importSuggestionsMenuItem = new(Locale.IO_GEN_FORM_IMPEXP_IMPORT_SUGGESTION);
             importSuggestionsMenuItem.Click += (sender, args) =>
             {
-                var savedFilePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_IO_IMPORT_SUGGESTIONS);
-
-                var fileDialog = new CommonOpenFileDialog
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
                 {
-                    IsFolderPicker = false,
-                    EnsurePathExists = true,
-                    EnsureValidNames = true,
-                    Multiselect = true,
-                    DefaultExtension = ".xml",
-                    Filters = { new CommonFileDialogFilter("XML Files", "*.xml") },
-                    InitialDirectory = savedFilePath,
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true,
+                });
 
-                if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok)
+                if (result == DialogResult.OK)
                 {
                     suggestionGridHandler.DataSource.InitializeData(suggestionGridHandler.InitializeRowCount);
 
@@ -212,12 +204,6 @@ namespace TiaUtilities.Generation.IO.Module
                     }
 
                     this.UpdateSuggestionColors();
-
-                    var fileName = fileDialog.FileName;
-                    if (fileName != null)
-                    {
-                        MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_IO_IMPORT_SUGGESTIONS, Path.GetDirectoryName(fileName));
-                    }
                 }
             };
             form.importExportMenuItem.DropDownItems.Add(importSuggestionsMenuItem);
@@ -230,20 +216,13 @@ namespace TiaUtilities.Generation.IO.Module
                     return;
                 }
 
-                var savedFilePath = MainForm.Settings.GetFilePath(FileDialogResources.GENERATION_IO_IMPORT_FROM_TABLE);
-
-                var fileDialog = new CommonOpenFileDialog
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
                 {
-                    IsFolderPicker = false,
-                    EnsurePathExists = true,
-                    EnsureValidNames = true,
-                    Multiselect = true,
-                    DefaultExtension = ".xml",
-                    Filters = { new CommonFileDialogFilter("XML Files", "*.xml") },
-                    InitialDirectory = savedFilePath,
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true,
+                });
 
-                if (fileDialog.ShowDialog() != CommonFileDialogResult.Ok)
+                if (result != DialogResult.OK)
                 {
                     return;
                 }
@@ -288,12 +267,6 @@ namespace TiaUtilities.Generation.IO.Module
                 }
 
                 this.UpdateSuggestionColors();
-
-                var fileName = fileDialog.FileName;
-                if (fileName != null)
-                {
-                    MainForm.Settings.SetSavedFileDialogPath(FileDialogResources.GENERATION_IO_IMPORT_FROM_TABLE, Path.GetDirectoryName(fileName));
-                }
             };
             form.importExportMenuItem.DropDownItems.Add(importAddressMenuItem);
             #endregion
@@ -425,7 +398,7 @@ namespace TiaUtilities.Generation.IO.Module
 
         private void TabCreation(TabPage tabPage, IOGenTabSave? save = null)
         {
-            IOGenTab ioGenTab = new(MainForm.Settings.GridSettings, this.multiGrid, this, tabPage, this.mainConfig);
+            IOGenTab ioGenTab = new(MainForm.ProgramSettingsV1.GridSettings, this.multiGrid, this, tabPage, this.mainConfig);
             ioGenTab.Init();
 
             if (save == null)

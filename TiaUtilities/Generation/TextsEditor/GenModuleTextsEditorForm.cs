@@ -24,7 +24,7 @@ namespace TiaUtilities.Generation.TextsEditor
             this.previewer = new();
 
             GenPlaceholderHandler placeholderHandler = new();
-            this.gridHandler = new(MainForm.Settings.GridSettings, this.multiGrid, this.previewer, placeholderHandler, new TextsEditorDataComparer()) { InitializeRowCount = 1 };
+            this.gridHandler = new(MainForm.ProgramSettingsV1.GridSettings, this.multiGrid, this.previewer, placeholderHandler, new TextsEditorDataComparer()) { InitializeRowCount = 1 };
 
             Init();
         }

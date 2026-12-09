@@ -1,7 +1,7 @@
-﻿using Microsoft.WindowsAPICodePack.Dialogs;
-using SimaticML.API;
+﻿using SimaticML.API;
 using SimaticML.Blocks;
 using TiaUtilities.CustomControls;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities.DbVisualization
 {
@@ -23,17 +23,13 @@ namespace TiaUtilities.DbVisualization
 
             this.textBox.Click += (sender, args) =>
             {
-                var fileDialog = new CommonOpenFileDialog
+                var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.XML, options: new()
                 {
-                    IsFolderPicker = false,
-                    EnsurePathExists = true,
-                    EnsureValidNames = true,
-                    Multiselect = true,
-                    DefaultExtension = ".xml",
-                    Filters = { new CommonFileDialogFilter("XML Files", "*.xml") }
-                };
+                    CheckFileExists = true,
+                    CheckPathExists = true,
+                });
 
-                if (fileDialog.ShowDialog() != CommonFileDialogResult.Ok)
+                if (result != DialogResult.OK)
                 {
                     return;
                 }

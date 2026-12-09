@@ -36,11 +36,11 @@ namespace TiaUtilities.Generation.Alarms.Module.Tab
             this.TabPage = tabPage;
 
             this.TabConfig = new();
-            GenUtils.CopyJsonFieldsAndProperties(MainForm.Settings.PresetAlarmTabConfiguration, this.TabConfig);
+            GenUtils.CopyJsonFieldsAndProperties(MainForm.ProgramSettingsV1.PresetAlarmTabConfiguration, this.TabConfig);
             
             AlarmGenPlaceholdersHandler placeholdersHandler = new(mainConfig, this.TabConfig);
             this.deviceDataPreview = new();
-            this.deviceGridHandler = new(MainForm.Settings.GridSettings, this.multiGrid, this.deviceDataPreview, placeholdersHandler) { InitializeRowCount = AlarmGenModule.DEVICE_GRID_ROW_COUNT };
+            this.deviceGridHandler = new(MainForm.ProgramSettingsV1.GridSettings, this.multiGrid, this.deviceDataPreview, placeholdersHandler) { InitializeRowCount = AlarmGenModule.DEVICE_GRID_ROW_COUNT };
         }
 
         public void Init()

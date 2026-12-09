@@ -1,6 +1,6 @@
-﻿using Microsoft.WindowsAPICodePack.Dialogs;
-using Svg;
+﻿using Svg;
 using System.Drawing.Drawing2D;
+using TiaUtilities.Utility.Helpers;
 
 namespace TiaUtilities
 {
@@ -22,15 +22,13 @@ namespace TiaUtilities
 
         private void PathTextBox_Click(object sender, EventArgs e)
         {
-            var fileDialog = new CommonOpenFileDialog
+            var (result, fileDialog) = FileDialogHelper.Open(FileExtensionHelper.SVG, options: new()
             {
-                EnsurePathExists = true,
-                EnsureFileExists = true,
-                DefaultExtension = ".svg",
-                Filters = { new CommonFileDialogFilter("svg Files", "*.svg") },
-            };
+                CheckFileExists = true,
+                CheckPathExists = true,
+            });
 
-            if (fileDialog.ShowDialog() == CommonFileDialogResult.Ok && fileDialog.FileName is string filePath)
+            if (result == DialogResult.OK && fileDialog.FileName is string filePath)
             {
                 this.pathTextBox.Text = filePath;
             }
